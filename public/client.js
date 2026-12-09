@@ -1432,6 +1432,7 @@ async function sendFileWithProgress(file, fileId, conn) {
     conn.dc.send(JSON.stringify({ type: 'end', fileId }));
     updateProgress(fileId, 100, `Sent ${file.name}`, 'send');
     conn.sendFileIds.delete(fileId);
+    if (conn.sendFileIds.size === 0) showSupportPrompt();
   }
 
   conn.dc.onbufferedamountlow = () => {
@@ -1480,7 +1481,8 @@ function receiveFileWithProgress(fileId) {
   if (!isDownloading) showSupportPrompt();
 }
 
-// Shown once a batch of downloads has finished, and then not again for 30 days
+// Shown once a batch of downloads has finished, or on the sending device once
+// it has nothing left to send to a peer, and then not again for 30 days
 // after it is dismissed. localStorage can be unavailable (private windows,
 // blocked site data); the prompt then simply shows after each batch.
 const SUPPORT_PROMPT_KEY = 'supportPromptDismissedAt';
